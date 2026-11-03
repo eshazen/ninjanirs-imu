@@ -5,14 +5,12 @@
  * sio_cmd()            -  send a command, retrieve response
  */
 
-// #define TRY_125K
-
 // #define DEBUG
 
 #include <sys/types.h>
 #include <sys/stat.h>
-#include <fcntl.h>
-#include <termios.h>
+// #include <fcntl.h>
+// #include <termios.h>
 #include <stdio.h>
 #include <ctype.h>
 #include <unistd.h>
@@ -75,7 +73,7 @@ void expect( int fd, unsigned char ch, char *msg) {
  */
 void send_break( int fd)
 {
-  tcsendbreak(fd,0);
+  //  tcsendbreak(fd,0);
 }
 
 
@@ -101,45 +99,61 @@ int sio_open_trace( char *dev, char *tracef, speed_t baud) {
     
 
 
+int set_custom_baud(int fd, int baudrate) {
+    struct termios2 tio;
+    if (ioctl(fd, TCGETS2, &tio) < 0) {
+        return -1;
+    }
+    
+    // Clear standard baud rate bits and set BOTHER
+    tio.c_cflag &= ~CBAUD;
+    tio.c_cflag |= BOTHER;
+
+    tio.c_cflag |= CS8;
+    tio.c_cflag |= CLOCAL;
+    tio.c_cflag |= CREAD;
+    
+    // Assign custom integer speeds
+    tio.c_ispeed = baudrate;
+    tio.c_ospeed = baudrate;
+    
+    return ioctl(fd, TCSETS2, &tio);
+}
+
+
+
 /*
  * open <dev>     (/dev/ttySxx port) for serial I/O
  * return fd or -1 on error
  */
 int sio_open( char *dev, speed_t baud) {
 
-  struct termios oldtio,newtio;
+  //  struct termios oldtio,newtio;
   int fd;
-        
+
   /* open device for non-blocking I/O */
-  fd = open(dev, O_RDWR | O_NOCTTY);
+  fd = open(dev, O_RDWR | O_NOCTTY | O_NONBLOCK);
   //  fd = open(MODEMDEVICE, O_RDWR | O_NOCTTY | O_NONBLOCK); 
   if (fd <0) {
     perror(dev);
     return( -1);
   }
-        
-  tcgetattr(fd,&oldtio); /* save current port settings */
-        
-  bzero(&newtio, sizeof(newtio));
 
-  /* set baud rate, 8 bits, no modem control, enable reading */
-#ifdef TRY_125K
-  newtio.c_cflag &= ~(CBAUD | CBAUDEX);
-  newtio.c_cflag |= B38400;
-  if( tcsetattr( fd, TCSANOW, &newtio)) return 0;
-  struct serial_struct ser;
-
-#endif
-  newtio.c_cflag = baud | CS8 | CLOCAL | CREAD;
-  newtio.c_iflag = 0;   /* raw input */
-  newtio.c_oflag = 0;   /* raw output */
-        
-  /* set input mode (non-canonical, no echo,...) */
-  newtio.c_lflag = 0;
-         
-  /* flush the line and activate new settings */
-  tcflush(fd, TCIFLUSH);
-  tcsetattr(fd,TCSANOW,&newtio);
+//  tcgetattr(fd,&oldtio); /* save current port settings */
+//        
+//  bzero(&newtio, sizeof(newtio));
+//
+//  /* set baud rate, 8 bits, no modem control, enable reading */
+//  newtio.c_cflag = baud | CS8 | CLOCAL | CREAD;
+//  newtio.c_iflag = 0;   /* raw input */
+//  newtio.c_oflag = 0;   /* raw output */
+//        
+//  /* set input mode (non-canonical, no echo,...) */
+//  newtio.c_lflag = 0;
+//         
+//  /* flush the line and activate new settings */
+//  tcflush(fd, TCIFLUSH);
+//  tcsetattr(fd,TCSANOW,&newtio);
 
   return fd;
 }

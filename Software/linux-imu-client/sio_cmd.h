@@ -1,7 +1,12 @@
 #ifndef _SIO_CMD_H
 
 #include <stdint.h>
-#include <termios.h>
+// #include <termios.h>
+
+#include <asm/termbits.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+#include <fcntl.h>
 
 #define SIO_BUF_MAX 10000        
 
@@ -11,6 +16,7 @@
 
 int sio_open( char *dev, speed_t baud);
 char *sio_cmd( int fd, char *s);
+int set_custom_baud(int fd, int baudrate);
 void dump_string( char *s);
 int sio_open_trace( char *dev, char *tracef, speed_t baud);
 void send_break( int fd);

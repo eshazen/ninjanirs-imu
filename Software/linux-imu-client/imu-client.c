@@ -28,9 +28,11 @@
 
 static int fd;
 
-// #define BAUD_RATE B115200
-#define BAUD_RATE B9600
-// #define BAUD_RATE B250000
+#define BAUD_RATE B115200
+// #define BAUD_RATE B9600
+// #define SPECIAL_B250000
+
+#define SPECIAL_BAUD 250000
 
 #define NWORD 7
 
@@ -72,29 +74,35 @@ int main( int argc, char*argv[] )
     exit( 1);
   }
 
+  set_custom_baud( fd, SPECIAL_BAUD);
+
   // flush the buffer
   flush(fd);
+
+  printf("Starting\n");
 
   while( 1) {
     flush( fd);
     // send a character
     write( fd, &cmd, 1);
 
+    printf("Receive\n");
+
     // receive the command back (why?)
     read_serial( &nw, 1);
-    //    printf("Got echo %d (0x%x)\n", nw, nw);
+    printf("Got echo %d (0x%x)\n", nw, nw);
 
     // receive the count
     read_serial( &nw, 1);
-    //    printf("Got count %d\n", nw);
+    printf("Got count %d\n", nw);
 
     if( nw == 1) {
       read_serial( &err, 1);
-      //      printf("Got error = 0x%x\n", err);
+      printf("Got error = 0x%x\n", err);
     } else if( nw == 14) {
-      //      printf("Trying to read %d bytes\n", nw);
+      printf("Trying to read %d bytes\n", nw);
       rc = read_serial( &buff, nw);
-      //      printf("Read %d bytes\n", rc);
+      printf("Read %d bytes\n", rc);
       printf("Data: ");
       for( int i=0; i<NWORD; i++)
 	printf( "%6d ", buff[i]);
