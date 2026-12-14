@@ -1,0 +1,8 @@
+"Reference","Value","Footprint","Qty","DNP","MfgNo","JLC"
+"C1,C2","0.1uF","Capacitor_SMD:C_0402_1005Metric","2","","","C1525"
+"D1","LED","LED_SMD:LED_0402_1005Metric","1","","16-213SDRC/S530-A3/TR8","C71911"
+"J2","A-2004-3-4-LP-N-R","my_RJ:A-2004-3-4-LP","1","DNP","A-2004-3-4-LP-N-R","C6113817"
+"J3,JP1,JP2","-OMIT-","Connector_PinHeader_1.00mm:PinHeader_1x06_P1.00mm_Vertical,Resistor_SMD:R_0402_1005Metric","3","DNP","BC065-06-A-L-D","C7085318"
+"R1","680","Resistor_SMD:R_0402_1005Metric","1","","RMS04JT680","C209004"
+"U2","ISM330DHCX","models:LGA-14L","1","","ISM330DHCXTR","C2655101"
+"U3","ATmega168A-MM","my_AVR:QFN-28-1EP_4x4mm_P0.45mm_EP2.4x2.4mm","1","","ATMEGA168PA-MMHR","C2053162"
